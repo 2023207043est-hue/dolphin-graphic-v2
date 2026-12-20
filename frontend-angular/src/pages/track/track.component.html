@@ -1,0 +1,36 @@
+<div class="wrap">
+  <h1>Seguimiento de <span class="grad2">pedidos</span></h1>
+  <p class="mu" style="font-size:18px;max-width:720px">Consulta el estado de tus cotizaciones y pedidos registrados en línea.</p>
+
+  <ng-container *ngIf="session.isLoggedIn; else invitado">
+    <div class="card mt">
+      <label>Código de pedido o cotización
+        <input [(ngModel)]="codigo" placeholder="Ej.: PED-1 o COT-1" maxlength="30">
+      </label>
+      <p class="help">Puedes buscar por el número (por ejemplo 1) o por el código completo.</p>
+      <p class="mu" *ngIf="cargando">Cargando registros…</p>
+    </div>
+
+    <div class="card mt" *ngIf="encontrado as p">
+      <span class="b y">{{ p.tipo === 'COTIZACION' ? 'Cotización' : 'Pedido' }}</span>
+      <h3>{{ (p.tipo === 'COTIZACION' ? 'COT-' : 'PED-') + p.id }} · {{ p.cliente }}</h3>
+      <p>{{ resumen(p) }} · {{ dinero(p.total) }}</p>
+      <ol class="prog">
+        <li *ngFor="let e of estados; let i = index"
+            [class.on]="i <= indice(p.estado)" [class.cur]="i === indice(p.estado)">{{ e }}</li>
+      </ol>
+      <p><b>Estado:</b> {{ p.estado }}</p>
+      <p *ngIf="p.agencia">Transportista: {{ p.agencia }}<ng-container *ngIf="p.guia"> · Guía: {{ p.guia }}</ng-container></p>
+    </div>
+
+    <p class="er mt" *ngIf="codigo && !cargando && !encontrado">No encontramos “{{ codigo }}” entre tus registros.</p>
+  </ng-container>
+
+  <ng-template #invitado>
+    <div class="card mt">
+      <h3>Ingresa para consultar</h3>
+      <p class="mu">El seguimiento está asociado a tu cuenta para proteger tus datos.</p>
+      <a class="btn p" routerLink="/login" [queryParams]="{ returnUrl: '/seguimiento' }">Iniciar sesión</a>
+    </div>
+  </ng-template>
+</div>

@@ -1,0 +1,40 @@
+<div class="wrap">
+  <h1>Hablemos de tu <span class="grad2">proyecto</span></h1>
+  <p class="mu" style="font-size:18px">Cuéntanos tu idea y te asesoramos sin compromiso. Tu mensaje se abre en WhatsApp.</p>
+
+  <div class="two">
+    <div class="card reveal">
+      <h3>Envíanos un mensaje</h3>
+      <label>Nombre completo
+        <input [(ngModel)]="nombre" maxlength="60" placeholder="Tu nombre">
+      </label>
+      <label>Celular (9 dígitos)
+        <input [(ngModel)]="telefono" inputmode="numeric" maxlength="9" placeholder="Ej. 969104757" (input)="soloDigitos($event)">
+      </label>
+      <label>Correo (opcional)
+        <input type="email" [(ngModel)]="correo" maxlength="80" placeholder="tucorreo&#64;ejemplo.com">
+      </label>
+      <label>¿Qué necesitas?
+        <textarea rows="4" [(ngModel)]="mensaje" maxlength="500" placeholder="Ej: Quiero un letrero luminoso para mi tienda..."></textarea>
+      </label>
+      <div class="row mt">
+        <button class="btn p" (click)="enviar()">Abrir WhatsApp y enviar</button>
+        <a class="btn o" href="https://wa.me/51969104757" target="_blank" rel="noopener">💬 WhatsApp directo</a>
+      </div>
+      <p class="er" *ngIf="error">{{ error }}</p>
+      <p class="b g" *ngIf="enviado">¡Listo! Tu mensaje quedó preparado en WhatsApp.</p>
+    </div>
+
+    <div class="card reveal">
+      <h3>Datos de contacto</h3>
+      <div class="mini mt">📍 <span><b>Dirección</b><div class="mu">Jr. Grau 721, La Esperanza, Trujillo</div></span></div>
+      <div class="mini mt">📱 <span><b>WhatsApp / Teléfono</b><div class="mu">969 104 757</div></span></div>
+      <div class="mini mt">✉️ <span><b>Correo</b><div class="mu">dolphin.graphics25&#64;gmail.com</div></span></div>
+      <div class="mini mt">🕘 <span><b>Horario</b><div class="mu">Lunes a Sábado, 9:00 am – 8:00 pm</div></span></div>
+      <div class="card mt" style="background:rgba(238,42,123,.12)">
+        <b>💡 Tip</b>
+        <p class="mu" style="margin:6px 0 0">Para cotizar más rápido indícanos producto, medida y si necesitas envío o instalación.</p>
+      </div>
+    </div>
+  </div>
+</div>

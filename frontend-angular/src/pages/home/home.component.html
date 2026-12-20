@@ -1,0 +1,108 @@
+<section class="wrap hero">
+  <div class="hero-copy">
+    <span class="kicker">✨ Marketing industrial · Trujillo</span>
+    <h1>Publicidad que <span class="grad">destaca.</span><br>Impresión que <span class="grad2">impacta.</span></h1>
+    <p>En <b>Dolphin Graphic</b> convertimos tus ideas en piezas gráficas que venden: letreros, neón LED, gigantografías y más, hechas a tu medida.</p>
+    <div class="row">
+      <a class="btn p" routerLink="/cotizar">🚀 Cotizar mi proyecto</a>
+      <a class="btn o" routerLink="/productos">Ver productos</a>
+    </div>
+    <div class="row mt" style="gap:18px;color:var(--mu);font-size:13px">
+      <span>✅ Atención personalizada</span>
+      <span>✅ Envíos a todo el Perú</span>
+    </div>
+  </div>
+  <div class="hero-art">
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <div class="frame"><img src="img/portada.jpg" alt="Trabajos de Dolphin Graphic" fetchpriority="high"></div>
+    <div class="badge-float">100% personalizado<span>para tu marca</span></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="stats reveal">
+    <div class="stat"><div class="num">15+</div><div class="mu">Productos y variantes</div></div>
+    <div class="stat"><div class="num">100%</div><div class="mu">Diseños a medida</div></div>
+    <div class="stat"><div class="num">Todo el Perú</div><div class="mu">Envíos coordinados</div></div>
+    <div class="stat"><div class="num">Online</div><div class="mu">Cotiza y haz seguimiento</div></div>
+  </div>
+
+  <h2 class="reveal">Lo que <span class="grad2">hacemos</span></h2>
+  <p class="mu reveal" style="margin-top:-8px">Soluciones gráficas para que tu negocio se vea profesional y venda más.</p>
+  <div class="g">
+    <article class="card reveal shine" *ngFor="let c of categorias" style="padding:0">
+      <div class="work" style="height:200px">
+        <img [src]="imagen(c.nombre)" [alt]="c.nombre" loading="lazy">
+        <div class="overlay"><span class="pill m">{{ c.icono }} {{ c.nombre }}</span><b>{{ c.nombre }}</b></div>
+      </div>
+      <div class="card-body">
+        <p class="mu" style="margin:0 0 14px">{{ c.descripcion }}</p>
+        <a class="btn o sm" [routerLink]="['/productos']" [queryParams]="{ categoria: c.nombre }">Ver productos →</a>
+      </div>
+    </article>
+  </div>
+
+  <ng-container *ngIf="productos.length">
+    <h2 class="reveal">Destacados del <span class="grad2">catálogo</span></h2>
+    <div class="g">
+      <article class="card reveal shine" *ngFor="let p of productos" style="padding:0">
+        <div class="work">
+          <img [src]="imagenProducto(p)" [alt]="p.nombre" loading="lazy">
+          <div class="overlay"><span class="pill">{{ p.categoria }}</span><b>{{ p.nombre }}</b></div>
+        </div>
+        <div class="card-body">
+          <p class="mu" style="margin:0 0 14px">{{ p.config.d || 'Producto personalizable.' }}</p>
+          <div class="row">
+            <a class="btn o sm" [routerLink]="['/productos']" [queryParams]="{ q: p.nombre }">Ver detalle</a>
+            <a class="btn p sm" [routerLink]="['/cotizar']" [queryParams]="{ producto: p.id }">Cotizar</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </ng-container>
+
+  <h2 class="reveal">Nuestros <span class="grad2">trabajos</span></h2>
+  <p class="mu reveal" style="margin-top:-8px">Un vistazo a lo que podemos crear para tu marca. Pasa el cursor y descubre.</p>
+  <div class="g">
+    <article class="card reveal shine" *ngFor="let w of trabajos" style="padding:0">
+      <div class="work">
+        <img [src]="w.imagen" [alt]="w.titulo" loading="lazy">
+        <div class="overlay"><span class="pill">Trabajo real</span><b>{{ w.titulo }}</b><span class="mu">{{ w.texto }}</span></div>
+      </div>
+      <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <span class="mu" style="font-size:13px">{{ w.categoria }}</span>
+        <a class="btn o sm" [routerLink]="['/productos']" [queryParams]="{ categoria: w.categoria }">Quiero algo así</a>
+      </div>
+    </article>
+  </div>
+
+  <h2 class="reveal">¿Por qué elegirnos?</h2>
+  <div class="g">
+    <article class="card reveal" *ngFor="let x of ventajas">
+      <div class="icon">{{ x[0] }}</div>
+      <h3>{{ x[1] }}</h3>
+      <p class="mu" style="margin:0">{{ x[2] }}</p>
+    </article>
+  </div>
+
+  <h2 class="reveal">Así de fácil funciona</h2>
+  <div class="g how">
+    <article class="card reveal step" *ngFor="let x of pasos; let i = index">
+      <div class="n">{{ i + 1 }}</div>
+      <h3>{{ x[0] }}</h3>
+      <p class="mu" style="margin:0">{{ x[1] }}</p>
+    </article>
+  </div>
+
+  <div class="callout reveal">
+    <div>
+      <h2 style="margin:0 0 6px">¿Listo para hacer que tu marca <span class="grad">brille</span>?</h2>
+      <p class="mu" style="margin:0;font-size:18px">Cuéntanos tu idea y la volvemos realidad. Sin compromiso.</p>
+    </div>
+    <div class="row">
+      <a class="btn p" routerLink="/cotizar">Cotizar ahora</a>
+      <a class="btn o" href="https://wa.me/51969104757" target="_blank" rel="noopener">💬 WhatsApp</a>
+    </div>
+  </div>
+</div>

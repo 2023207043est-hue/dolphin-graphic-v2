@@ -1,0 +1,52 @@
+<div class="wrap">
+  <div class="login-shell reveal">
+    <div class="login-art">
+      <span class="kicker">✨ Dolphin Graphic</span>
+      <h2 style="margin:8px 0 10px;font-size:clamp(28px,4vw,44px);line-height:1.05">Diseñamos lo que tu marca <span class="grad">imagina</span>.</h2>
+      <p class="mu" style="max-width:520px">Accede para cotizar, seguir tus pedidos y gestionar tus proyectos de diseño gráfico en un solo lugar.</p>
+      <div class="login-collage mt">
+        <div class="lc big"><img src="img/impresiones.jpg" alt="Impresiones"></div>
+        <div class="lc"><img src="img/letreros.jpg" alt="Letreros"></div>
+        <div class="lc"><img src="img/vehicular.jpg" alt="Branding vehicular"></div>
+        <div class="lc"><img src="img/carteles.jpg" alt="Carteles"></div>
+      </div>
+      <div class="row mt" style="gap:10px"><span class="pill">🎨 Diseño a medida</span><span class="pill m">⚡ Cotiza en minutos</span><span class="pill">📦 Seguimiento real</span></div>
+    </div>
+
+    <div class="card login-card">
+      <p class="kicker">Mi cuenta</p>
+      <h2 style="margin-top:0">{{ modo === 'login' ? 'Bienvenido de nuevo' : 'Crea tu cuenta' }}</h2>
+      <p class="mu">
+        {{ modo === 'login' ? 'Accede para ver tus cotizaciones y pedidos.' : 'Regístrate para guardar tus solicitudes y seguir tus pedidos.' }}
+      </p>
+
+      <div class="row" style="margin:14px 0">
+        <button class="btn sm" [class.p]="modo === 'login'" [class.o]="modo !== 'login'" (click)="cambiar('login')">Iniciar sesión</button>
+        <button class="btn sm" [class.p]="modo === 'registro'" [class.o]="modo !== 'registro'" (click)="cambiar('registro')">Registrarme</button>
+      </div>
+
+      <form (ngSubmit)="enviar()">
+        <label *ngIf="modo === 'registro'">
+          Nombre completo
+          <input [(ngModel)]="nombre" name="nombre" maxlength="80" autocomplete="name">
+        </label>
+        <label>
+          Correo
+          <input type="email" [(ngModel)]="correo" name="correo" autocomplete="username" required>
+        </label>
+        <label>
+          Contraseña<span *ngIf="modo === 'registro'"> (mínimo 8 caracteres)</span>
+          <input type="password" [(ngModel)]="clave" name="clave" autocomplete="current-password" required>
+        </label>
+        <label *ngIf="modo === 'registro'">
+          Repetir contraseña
+          <input type="password" [(ngModel)]="repetir" name="repetir" autocomplete="new-password" required>
+        </label>
+        <p class="er" *ngIf="error">{{ error }}</p>
+        <button class="btn p" type="submit" [disabled]="cargando" style="width:100%;justify-content:center">
+          {{ cargando ? 'Un momento…' : modo === 'login' ? 'Ingresar' : 'Crear cuenta' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

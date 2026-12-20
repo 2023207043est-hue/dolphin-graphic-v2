@@ -1,0 +1,40 @@
+<div class="wrap">
+  <h1>Envíos <span class="grad2">a todo el Perú</span></h1>
+  <p class="mu" style="font-size:18px;max-width:720px">Fabricamos, protegemos y te lo enviamos o lo recoges. Tú eliges.</p>
+
+  <div class="ship-grid">
+    <article class="card reveal ship" *ngFor="let x of opciones">
+      <div class="big">{{ x[0] }}</div>
+      <span [class]="x[4]">{{ x[2] }}</span>
+      <h3 style="margin:10px 0 6px">{{ x[1] }}</h3>
+      <p class="mu" style="margin:0">{{ x[3] }}</p>
+    </article>
+  </div>
+
+  <h2 class="reveal">¿Cómo llega tu pedido?</h2>
+  <div class="timeline reveal">
+    <div class="tl" *ngFor="let x of pasos">
+      <span class="pill y">Paso {{ x[0] }}</span>
+      <b>{{ x[1] }}</b>
+      <div class="mu" style="font-size:13px">{{ x[2] }}</div>
+    </div>
+  </div>
+
+  <div class="g mt">
+    <div class="card reveal">
+      <h3>🚛 Agencias aliadas</h3>
+      <p class="mu">Trabajamos con agencias confiables para llegar a todo el Perú.</p>
+      <div class="row"><span class="mini">📦 Shalom</span><span class="mini">📦 Olva Courier</span><span class="mini">📦 Marvisur</span></div>
+      <a class="btn p mt" routerLink="/cotizar">Cotizar con envío</a>
+    </div>
+    <div class="card reveal">
+      <h3>✅ Recomendaciones</h3>
+      <ul class="mu" style="margin:0;padding-left:18px">
+        <li>Revisa tu producto al recogerlo en agencia.</li>
+        <li>Guarda tu código de seguimiento.</li>
+        <li>Productos grandes: coordinación previa.</li>
+      </ul>
+      <a class="btn o mt" routerLink="/seguimiento">Seguir mi pedido</a>
+    </div>
+  </div>
+</div>

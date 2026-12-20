@@ -1,0 +1,209 @@
+<div class="wrap">
+  <ng-container *ngIf="paso < 7; else listo">
+    <p class="kicker">Cotización en línea</p>
+    <h1>Cuéntanos qué <span class="grad2">necesitas</span></h1>
+    <ol class="steps">
+      <li *ngFor="let s of pasos; let i = index"
+          [class.cur]="paso === i + 1" [class.on]="paso > i + 1">{{ i + 1 }}. {{ s }}</li>
+    </ol>
+
+    <p class="mu" *ngIf="cargando">Cargando catálogo…</p>
+
+    <div class="two" *ngIf="!cargando">
+      <div class="card">
+        <ng-container [ngSwitch]="paso">
+          <ng-container *ngSwitchCase="1">
+            <h3>¿Qué producto necesitas?</h3>
+            <ng-container *ngFor="let cat of categorias">
+              <b style="display:block;margin-top:16px">{{ cat }}</b>
+              <div class="g" style="margin:8px 0 14px">
+                <button class="pick" *ngFor="let p of productosDe(cat)"
+                        [attr.aria-pressed]="productoId === p.id" (click)="seleccionar(p)">
+                  <span class="picon">{{ p.config.e || '✨' }}</span>
+                  <span><b style="color:var(--w);display:block">{{ p.nombre }}</b>
+                    <small class="mu">{{ p.config.d || 'Personalizable' }}</small></span>
+                </button>
+              </div>
+            </ng-container>
+            <p class="er" *ngIf="errores['producto']">{{ errores['producto'] }}</p>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="2">
+            <h3>Configuración · {{ productoActual?.nombre || 'producto' }}</h3>
+            <p class="mu" *ngIf="productoActual?.config?.nota">{{ productoActual?.config?.nota }}</p>
+            <p *ngIf="productoActual?.config?.conf"><span class="b y">Fabricación personalizada</span> Requiere confirmación de disponibilidad.</p>
+
+            <div class="field-grid" *ngIf="productoActual?.config?.sz">
+              <label>Ancho (cm)
+                <input type="number" min="1" step="any" inputmode="decimal" [(ngModel)]="w" [class.bad]="errores['w']">
+                <span class="er">{{ errores['w'] || '' }}</span>
+              </label>
+              <label>Alto (cm)
+                <input type="number" min="1" step="any" inputmode="decimal" [(ngModel)]="h" [class.bad]="errores['h']">
+                <span class="er">{{ errores['h'] || '' }}</span>
+              </label>
+              <label>Unidad
+                <select [(ngModel)]="unidad"><option>cm</option><option>m</option><option>in</option></select>
+              </label>
+            </div>
+
+            <label *ngIf="productoActual?.config?.q">
+              Cantidad
+              <input type="number" min="1" max="5000" inputmode="numeric" [(ngModel)]="cantidad" [class.bad]="errores['cantidad']">
+              <span class="er">{{ errores['cantidad'] || '' }}</span>
+            </label>
+
+            <div class="field-grid">
+              <div *ngFor="let f of productoActual?.config?.f || []">
+                <label>
+                  {{ etiqueta(f) }}<span *ngIf="requerido(f)"> *</span>
+                  <select *ngIf="f[2] === 's'" [class.bad]="errores['v_' + f[0]]"
+                          [ngModel]="valores[f[0]]" (ngModelChange)="setValor(f[0], $event)">
+                    <option value="">Selecciona…</option>
+                    <option *ngFor="let op of opciones(f)" [value]="op">{{ op }}</option>
+                  </select>
+                  <textarea *ngIf="f[2] === 'a'" rows="3" [class.bad]="errores['v_' + f[0]]"
+                            [ngModel]="valores[f[0]]" (ngModelChange)="setValor(f[0], $event)"></textarea>
+                  <input *ngIf="f[2] !== 's' && f[2] !== 'a'" [class.bad]="errores['v_' + f[0]]"
+                         [ngModel]="valores[f[0]]" (ngModelChange)="setValor(f[0], $event)">
+                  <span class="er">{{ errores['v_' + f[0]] || '' }}</span>
+                </label>
+              </div>
+            </div>
+
+            <label>Observaciones
+              <textarea rows="2" [(ngModel)]="notas"></textarea>
+            </label>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="3">
+            <h3>Diseño</h3>
+            <div class="card" style="border-style:dashed;text-align:center">
+              <div class="icon" style="margin:0 auto 10px">📎</div>
+              <p>Arrastra tus archivos aquí o selecciónalos</p>
+              <input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.svg,.ai,.psd,.cdr"
+                     (change)="agregarArchivos($event)" aria-label="Seleccionar archivos">
+              <p class="help">PDF, PNG, JPG y SVG. AI, PSD y CDR se aceptan con revisión manual. Máx. 20 MB.</p>
+            </div>
+            <p class="er" *ngIf="archivoError">{{ archivoError }}</p>
+            <div class="mini mt" *ngFor="let a of archivos; let i = index">
+              <span>📄</span><span><b>{{ a }}</b></span>
+              <button class="btn dg sm" (click)="quitarArchivo(i)">Quitar</button>
+            </div>
+            <p class="mu mt" *ngIf="!archivos.length">Puedes continuar sin archivos y enviarlos después.</p>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="4">
+            <h3>Entrega e instalación</h3>
+            <label>Modalidad
+              <select [(ngModel)]="entrega"><option *ngFor="let m of modalidades">{{ m }}</option></select>
+            </label>
+            <label *ngIf="entrega === 'Envío por agencia'">
+              Agencia (informativa, sujeta a disponibilidad)
+              <select [(ngModel)]="agencia" [class.bad]="errores['agencia']">
+                <option *ngFor="let a of agencias">{{ a }}</option>
+              </select>
+              <span class="er">{{ errores['agencia'] || '' }}</span>
+            </label>
+            <ng-container *ngIf="entrega !== 'Recojo en tienda'">
+              <div class="field-grid">
+                <label>Dirección o ubicación
+                  <input [(ngModel)]="direccion" [class.bad]="errores['direccion']" maxlength="120">
+                  <span class="er">{{ errores['direccion'] || '' }}</span>
+                </label>
+                <label>Departamento
+                  <select [(ngModel)]="departamento" [class.bad]="errores['departamento']">
+                    <option value="">Selecciona…</option>
+                    <option *ngFor="let d of departamentos">{{ d }}</option>
+                  </select>
+                  <span class="er">{{ errores['departamento'] || '' }}</span>
+                </label>
+                <label>Provincia <input [(ngModel)]="provincia"></label>
+                <label>Distrito / ciudad <input [(ngModel)]="distrito"></label>
+              </div>
+            </ng-container>
+            <p class="mu" *ngIf="entrega === 'Recojo en tienda'">Recojo en Jr. Grau 721, La Esperanza (Trujillo).</p>
+            <label>Observaciones de entrega <textarea rows="2" [(ngModel)]="observacionesEntrega"></textarea></label>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="5">
+            <h3>Tus datos</h3>
+            <div class="field-grid">
+              <label>Nombre completo
+                <input [(ngModel)]="nombre" maxlength="60" [class.bad]="errores['nombre']">
+                <span class="er">{{ errores['nombre'] || '' }}</span>
+              </label>
+              <label>Empresa (opcional) <input [(ngModel)]="empresa" maxlength="60"></label>
+              <label>Correo
+                <input type="email" [(ngModel)]="correo" maxlength="80" [class.bad]="errores['correo']">
+                <span class="er">{{ errores['correo'] || '' }}</span>
+              </label>
+              <label>Celular (9 dígitos)
+                <input inputmode="numeric" maxlength="9" [(ngModel)]="celular" [class.bad]="errores['celular']">
+                <span class="er">{{ errores['celular'] || '' }}</span>
+              </label>
+            </div>
+            <p class="help">Usa solo letras y espacios en el nombre; el celular debe tener 9 dígitos numéricos.</p>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="6">
+            <h3>Resumen de tu solicitud</h3>
+            <p><b>{{ productoActual?.nombre }}</b></p>
+            <p *ngIf="productoActual?.config?.sz">Medidas: {{ w }}×{{ h }} {{ unidad }}</p>
+            <p *ngIf="productoActual?.config?.q">Cantidad: {{ cantidad }}</p>
+            <p class="mu" *ngFor="let f of productoActual?.config?.f || []">
+              {{ etiqueta(f) }}: {{ valores[f[0]] || '—' }}
+            </p>
+            <p>Archivos: {{ archivos.length ? archivos.join(', ') : '—' }}</p>
+            <p>Entrega: {{ entrega }}<ng-container *ngIf="entrega === 'Envío por agencia'"> · {{ agencia }}</ng-container></p>
+            <hr style="border-color:var(--bd)">
+            <p>Fabricación: <b>{{ estimar() ? dinero(estimar()) + ' (referencial)' : 'Requiere cotización personalizada' }}</b></p>
+            <p>Envío: {{ entrega === 'Envío por agencia' ? dinero(envio()) + ' (referencial)' : entrega === 'Recojo en tienda' ? 'Sin costo' : 'Por coordinar' }}</p>
+            <p *ngIf="estimar()"><b>Total referencial: {{ dinero(estimar() + envio()) }}</b></p>
+            <span class="b y">Importes referenciales</span>
+            <div class="row" style="margin-top:8px">
+              <button class="btn o sm" *ngFor="let n of [1,2,3,4,5]; let i = index" (click)="paso = n">{{ i + 1 }}. Editar {{ pasos[i] }}</button>
+            </div>
+          </ng-container>
+        </ng-container>
+
+        <div class="row" style="margin-top:18px">
+          <button class="btn o" *ngIf="paso > 1" (click)="atras()">← Atrás</button>
+          <button class="btn p" (click)="siguiente()" [disabled]="enviando">
+            {{ paso < 6 ? 'Siguiente →' : 'Enviar solicitud ✓' }}
+          </button>
+        </div>
+        <p class="er" *ngIf="mensaje">{{ mensaje }}</p>
+      </div>
+
+      <aside class="card" style="position:sticky;top:86px">
+        <h3>Resumen en vivo</h3>
+        <p *ngIf="!productoActual" class="mu">Aún no elegiste un producto.</p>
+        <ng-container *ngIf="productoActual">
+          <img [src]="imagen(productoActual)" [alt]="productoActual.nombre" style="width:100%;height:160px;object-fit:cover;border-radius:14px">
+          <p><b>{{ productoActual.nombre }}</b></p>
+          <p class="mu">{{ productoActual.config.d }}</p>
+          <p *ngIf="productoActual.config.sz">Medidas: {{ w }}×{{ h }} {{ unidad }}</p>
+          <p *ngIf="productoActual.config.q">Cantidad: {{ cantidad }}</p>
+          <p>Entrega: {{ entrega }}</p>
+          <hr style="border-color:var(--bd)">
+          <p class="mu">Fabricación</p>
+          <h3 style="margin:0">{{ estimar() ? dinero(estimar()) : 'A cotizar' }}</h3>
+          <p class="mu" *ngIf="entrega === 'Envío por agencia'">Envío referencial: {{ dinero(envio()) }}</p>
+        </ng-container>
+      </aside>
+    </div>
+  </ng-container>
+
+  <ng-template #listo>
+    <div class="card" style="max-width:640px;margin:auto">
+      <h1>Cotización enviada</h1>
+      <p>Tu código es <b style="color:var(--c)">{{ codigo }}</b></p>
+      <p class="mu">Revisa el estado desde Mi cuenta o en Seguimiento.</p>
+      <div class="row">
+        <a class="btn p" routerLink="/cuenta">Ver en mi cuenta</a>
+        <a class="btn o" routerLink="/">Volver al inicio</a>
+      </div>
+    </div>
+  </ng-template>
+</div>

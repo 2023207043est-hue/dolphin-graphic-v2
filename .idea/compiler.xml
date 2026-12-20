@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="compras" />
+        <module name="ventas" />
+        <module name="catalogo" />
+        <module name="caja" />
+        <module name="usuarios" />
+        <module name="eureka-server" />
+        <module name="inventario" />
+        <module name="gateway" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="caja" options="-parameters" />
+      <module name="catalogo" options="-parameters" />
+      <module name="compras" options="-parameters" />
+      <module name="eureka-server" options="-parameters" />
+      <module name="gateway" options="-parameters" />
+      <module name="inventario" options="-parameters" />
+      <module name="usuarios" options="-parameters" />
+      <module name="ventas" options="-parameters" />
+    </option>
+  </component>
+</project>

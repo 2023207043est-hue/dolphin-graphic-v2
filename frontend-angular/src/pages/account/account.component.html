@@ -1,0 +1,120 @@
+<div class="wrap">
+  <div class="account-hero">
+    <div style="display:flex;gap:16px;align-items:center">
+      <div class="avatar">{{ iniciales(session.user?.nombre || 'Dolphin Graphic') }}</div>
+      <div>
+        <p class="kicker" style="margin:0 0 6px">{{ admin ? 'Panel administrativo' : 'Mi cuenta' }}</p>
+        <h1 style="margin:0">
+          Hola, <span class="grad2">{{ (session.user?.nombre || 'cliente').split(' ')[0] }}</span> 👋
+        </h1>
+        <p class="mu" style="margin:4px 0 0">{{ session.user?.correo }}</p>
+      </div>
+    </div>
+    <a class="btn o sm" routerLink="/">Volver al inicio</a>
+  </div>
+
+  <div class="stats reveal mt">
+    <div class="stat"><div class="num">{{ pedidos.length }}</div><div class="mu">Registros</div></div>
+    <div class="stat"><div class="num">{{ totalPedidos }}</div><div class="mu">Pedidos</div></div>
+    <div class="stat"><div class="num">{{ totalCotizaciones }}</div><div class="mu">Cotizaciones</div></div>
+    <div class="stat">
+      <div class="num">{{ totalEnviados }}</div>
+      <div class="mu">Enviados / entregados</div>
+    </div>
+  </div>
+
+  <p class="mu mt" *ngIf="cargando">Cargando registros…</p>
+  <p class="er" *ngIf="mensaje">{{ mensaje }}</p>
+
+  <div class="card mt">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0">Mis registros</h3>
+      <div class="row">
+        <button class="btn sm" [class.p]="tab === 'ped'" [class.o]="tab !== 'ped'" (click)="tab = 'ped'; estado = 'Todos'">Pedidos</button>
+        <button class="btn sm" [class.p]="tab === 'cot'" [class.o]="tab !== 'cot'" (click)="tab = 'cot'; estado = 'Todos'">Cotizaciones</button>
+        <a class="btn gbtn sm" routerLink="/cotizar">+ Nueva cotización</a>
+      </div>
+    </div>
+
+    <div class="row mt">
+      <label style="flex:2;min-width:180px">
+        Buscar
+        <input [(ngModel)]="filtro" placeholder="Código, cliente o producto">
+      </label>
+      <label style="flex:1;min-width:160px">
+        Estado
+        <select [(ngModel)]="estado">
+          <option *ngFor="let e of estadosDisponibles">{{ e }}</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="tw mt">
+      <table>
+        <thead>
+          <tr><th>Código</th><th>Cliente</th><th>Producto</th><th>Fecha</th><th>Estado</th><th>Total</th><th></th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of visibles">
+            <td><b>{{ (p.tipo === 'COTIZACION' ? 'COT-' : 'PED-') + p.id }}</b></td>
+            <td>{{ p.cliente }}</td>
+            <td>{{ resumen(p) }}</td>
+            <td>{{ p.fecha }}</td>
+            <td><span [class]="claseEstado(estadoDe(p))">{{ estadoDe(p) }}</span></td>
+            <td>{{ dinero(p.total) }}</td>
+            <td><button class="btn o sm" (click)="ver(p)">Ver detalle</button></td>
+          </tr>
+          <tr *ngIf="!visibles.length">
+            <td colspan="7" class="mu">Aún no tienes registros con estos filtros.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card mt" *ngIf="seleccionado">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h3 style="margin:0">{{ (seleccionado.tipo === 'COTIZACION' ? 'COT-' : 'PED-') + seleccionado.id }}</h3>
+      <button class="btn o sm" (click)="cerrar()">Cerrar</button>
+    </div>
+    <p>{{ seleccionado.cliente }} · {{ seleccionado.fecha }} · {{ dinero(seleccionado.total) }}</p>
+    <ul>
+      <li *ngFor="let d of seleccionado.detalles">
+        {{ d.cantidad }} × {{ d.nombre }}
+        <ng-container *ngIf="d.ancho"> · {{ d.ancho }}×{{ d.alto }} {{ d.unidad }}</ng-container>
+        <div class="mu" *ngIf="d.opciones">{{ d.opciones }}</div>
+      </li>
+    </ul>
+    <p *ngIf="seleccionado.entrega"><b>Entrega:</b> {{ seleccionado.entrega }} {{ seleccionado.agencia || '' }}</p>
+    <p class="mu" *ngIf="seleccionado.direccion">{{ seleccionado.direccion }}</p>
+    <p class="mu" *ngIf="seleccionado.contacto">{{ seleccionado.contacto }}</p>
+    <p class="mu" *ngIf="seleccionado.observaciones">{{ seleccionado.observaciones }}</p>
+
+    <ng-container *ngIf="admin">
+      <label>Cambiar estado
+        <select [ngModel]="estadoDe(seleccionado)"
+                (ngModelChange)="cambiarEstado(seleccionado, $event)">
+          <option *ngFor="let e of (seleccionado.tipo === 'COTIZACION' ? estadosCot : estados)">{{ e }}</option>
+        </select>
+      </label>
+    </ng-container>
+  </div>
+
+  <ng-container *ngIf="admin">
+    <h2>Administrar <span class="grad2">tarifas</span></h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Producto</th><th>Categoría</th><th>Tarifa actual</th><th>Nueva tarifa</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let p of productos">
+            <td>{{ p.nombre }}</td>
+            <td>{{ p.categoria }}</td>
+            <td>{{ dinero(p.tarifa) }}</td>
+            <td style="width:160px"><input type="number" min="0" step="any" [ngModel]="tarifaNueva[p.id]" (ngModelChange)="tarifaNueva[p.id] = $event"></td>
+            <td><button class="btn p sm" (click)="guardarTarifa(p.id)">Guardar</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,79 @@
+<header class="bar">
+  <a class="logo" routerLink="/" (click)="menuAbierto = false" aria-label="Ir al inicio">
+    <img src="img/logo.jpg" alt="Dolphin Graphic logo">
+    <span class="brand-name">DOLPHIN <span class="grad2">GRAPHIC</span></span>
+  </a>
+
+  <button class="btn o sm mb" (click)="menuAbierto = !menuAbierto" [attr.aria-expanded]="menuAbierto">☰ Menú</button>
+
+  <nav [class.open]="menuAbierto" aria-label="Principal">
+    <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }" (click)="menuAbierto = false">Inicio</a>
+
+    <div class="dd" [class.open]="productosAbierto">
+      <button class="navlink" routerLinkActive="on" (click)="productosAbierto = !productosAbierto; serviciosAbierto = false">Productos ▾</button>
+      <div class="dd-menu">
+        <a (click)="ir('/productos')">✨ <span><b>Ver todo</b><small>Todo el catálogo</small></span></a>
+        <a (click)="ir('/productos?categoria=Impresiones')">🖨️ <span><b>Impresiones</b><small>Banner, lona y vinil</small></span></a>
+        <a (click)="ir('/productos?categoria=Letreros y estructuras')">🏗️ <span><b>Letreros y estructuras</b><small>Bastidores y cajones</small></span></a>
+        <a (click)="ir('/productos?categoria=Neón LED')">💡 <span><b>Neón LED</b><small>Neón y cajas luminosas</small></span></a>
+      </div>
+    </div>
+
+    <div class="dd" [class.open]="serviciosAbierto">
+      <button class="navlink" routerLinkActive="on" (click)="serviciosAbierto = !serviciosAbierto; productosAbierto = false">Servicios ▾</button>
+      <div class="dd-menu">
+        <a (click)="ir('/cotizar')">🧾 <span><b>Cotizar</b><small>Calcula tu proyecto</small></span></a>
+        <a (click)="ir('/envios')">🚚 <span><b>Envíos</b><small>Cobertura y recojo</small></span></a>
+        <a (click)="ir('/seguimiento')">📦 <span><b>Seguimiento</b><small>Mira el estado</small></span></a>
+      </div>
+    </div>
+
+    <a routerLink="/contacto" routerLinkActive="on" (click)="menuAbierto = false">Contacto</a>
+
+    <ng-container *ngIf="session.user; else invitado">
+      <a routerLink="/cuenta" routerLinkActive="on" (click)="menuAbierto = false">
+        {{ session.isAdmin ? '⚙️ Panel' : '👤 Mi cuenta' }}
+      </a>
+      <a (click)="salir()">Salir</a>
+    </ng-container>
+    <ng-template #invitado>
+      <a routerLink="/login" routerLinkActive="on" (click)="menuAbierto = false">👤 Mi cuenta</a>
+    </ng-template>
+
+    <span class="navcta">
+      <a routerLink="/cotizar" class="cta">🚀 Cotizar ahora</a>
+    </span>
+  </nav>
+</header>
+
+<main>
+  <router-outlet></router-outlet>
+</main>
+
+<footer>
+  <div class="in">
+    <div class="fg">
+      <div>
+        <b style="font-size:18px">Dolphin <span class="grad2">Graphic</span></b>
+        <p>Publicidad que destaca. Impresión que impacta. Soluciones gráficas para marcas y negocios en todo el Perú.</p>
+      </div>
+      <div>
+        <b>Contacto</b>
+        <p>📍 Jr. Grau 721, La Esperanza, Trujillo<br>
+           🕘 Lun–Sáb 9:00 am – 8:00 pm<br>
+           ✉️ dolphin.graphics25&#64;gmail.com<br>
+           📱 969 104 757</p>
+      </div>
+      <div>
+        <b>Atajos</b>
+        <p>
+          <a routerLink="/productos">Productos</a> ·
+          <a routerLink="/cotizar">Cotizar</a> ·
+          <a routerLink="/envios">Envíos</a> ·
+          <a routerLink="/seguimiento">Seguimiento</a>
+        </p>
+      </div>
+    </div>
+    <p class="mt" style="opacity:.7">© 2026 Dolphin Graphic. Proyecto académico funcional (Spring Boot + BD + Angular).</p>
+  </div>
+</footer>
